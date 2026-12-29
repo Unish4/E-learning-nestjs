@@ -1,0 +1,75 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  name String
+  email String @unique
+  password String
+  role String @default("student")
+  enrollments Enrollment[]
+  courses Course[] @relation("InstructorCourses")
+  reviews Review[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Course {
+  id Int @id @default(autoincrement())
+  title String
+  description String
+  price Int @default(0)
+  coverImage String?
+  published Boolean @default(false)
+  instructorId Int
+  instructor  User @relation("InstructorCourses", fields: [instructorId], references: [id]) 
+  lessons Lesson[]
+  enrollments Enrollment[]
+  reviews Review[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Lesson {
+  id Int @id @default(autoincrement())
+  title String
+  content String
+  order Int
+  courseId Int
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Enrollment {
+  id Int @id @default(autoincrement())
+  userId Int
+  user User @relation(fields: [userId], references: [id])
+  courseId Int
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@unique([courseId, userId])  
+}
+
+model Review {
+  id Int @id @default(autoincrement())
+  rating Int
+  comment String
+  userId Int
+  user User @relation(fields: [userId], references: [id])
+  courseId Int
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@unique([userId,courseId])
+}
